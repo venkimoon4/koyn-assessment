@@ -34,8 +34,6 @@ class SessionService {
 
   async validateAndGenerateAccessToken(tokenId, refreshToken) {
     try {
-      console.log(tokenId, refreshToken);
-
       const findSession = await Sessions.findOne({
         where: {
           tokenId,
