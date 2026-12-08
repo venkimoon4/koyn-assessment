@@ -10,6 +10,7 @@ const TwoFAServices = require("../services/TwoFAService");
 const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const mobileRegex = /^[6-9]\d{9}$/;
 
 const createAccount = handleAsync(async (req, res) => {
   let { firstName, lastName, email, mobileNumber, password } = req.body;
@@ -36,8 +37,8 @@ const createAccount = handleAsync(async (req, res) => {
     throwAPIError(responseMessages.fieldIsRequired("Mobile number"));
   }
 
-  if (mobileNumber.length !== 10) {
-    throwAPIError(responseMessages.fieldIsInvalid("Mobile number"));
+  if (!mobileRegex.test(mobileNumber)) {
+    throwAPIError("Please enter a valid 10-digit Indian mobile number.");
   }
 
   if (!password) {
