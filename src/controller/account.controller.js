@@ -7,6 +7,9 @@ const { responseMessages, STATUS_CODES } = require("../utils/constant.util");
 const { throwAPIError, buildResponse } = require("../utils/response.util");
 const { tokenToHash, compareTokenToHash } = require("../utils/session.util");
 const TwoFAServices = require("../services/TwoFAService");
+const passwordRegex =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const createAccount = handleAsync(async (req, res) => {
   let { firstName, lastName, email, mobileNumber, password } = req.body;
@@ -23,7 +26,11 @@ const createAccount = handleAsync(async (req, res) => {
     throwAPIError(responseMessages.fieldIsRequired("Email"));
   }
 
-  email = email.toLowerCase();
+  email = email.trim().toLowerCase();
+
+  if (!emailRegex.test(email)) {
+    throwAPIError("Please enter a valid email address.");
+  }
 
   if (!mobileNumber) {
     throwAPIError(responseMessages.fieldIsRequired("Mobile number"));
@@ -35,6 +42,12 @@ const createAccount = handleAsync(async (req, res) => {
 
   if (!password) {
     throwAPIError(responseMessages.fieldIsRequired("Password"));
+  }
+
+  if (!passwordRegex.test(password)) {
+    throwAPIError(
+      "Password must be 8–20 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).",
+    );
   }
 
   try {
@@ -76,10 +89,20 @@ const loginAccount = handleAsync(async (req, res) => {
     throwAPIError(responseMessages.fieldIsRequired("Email"));
   }
 
-  email = email.toLowerCase();
+  email = email.trim().toLowerCase();
+
+  if (!emailRegex.test(email)) {
+    throwAPIError("Please enter a valid email address.");
+  }
 
   if (!password) {
     throwAPIError(responseMessages.fieldIsRequired("Password"));
+  }
+
+  if (!passwordRegex.test(password)) {
+    throwAPIError(
+      "Password must be 8–20 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).",
+    );
   }
 
   const findAccount = await AccountServices.findOne({
